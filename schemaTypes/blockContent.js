@@ -1,67 +1,99 @@
-import {defineType, defineArrayMember} from 'sanity'
+import {defineType} from 'sanity'
 
-/**
- * This is the schema definition for the rich text fields used for
- * for this blog studio. When you import it in schemas.js it can be
- * reused in other parts of the studio with:
- *  {
- *    name: 'someName',
- *    title: 'Some title',
- *    type: 'blockContent'
- *  }
- */
 export default defineType({
-  title: 'Block Content',
   name: 'blockContent',
+  title: 'Content',
   type: 'array',
   of: [
-    defineArrayMember({
-      title: 'Block',
+    {
       type: 'block',
-      // Styles let you set what your user can mark up blocks with. These
-      // correspond with HTML tags, but you can set any title or value
-      // you want and decide how you want to deal with it where you want to
-      // use your content.
       styles: [
         {title: 'Normal', value: 'normal'},
-        {title: 'H1', value: 'h1'},
-        {title: 'H2', value: 'h2'},
-        {title: 'H3', value: 'h3'},
-        {title: 'H4', value: 'h4'},
+        {title: 'H2 – Section', value: 'h2'},
+        {title: 'H3 – Subsection', value: 'h3'},
         {title: 'Quote', value: 'blockquote'},
       ],
-      lists: [{title: 'Bullet', value: 'bullet'}],
-      // Marks let you mark up inline text in the block editor.
+      lists: [
+        {title: 'Bullet', value: 'bullet'},
+        {title: 'Numbered', value: 'number'},
+      ],
       marks: {
-        // Decorators usually describe a single property – e.g. a typographic
-        // preference or highlighting by editors.
         decorators: [
           {title: 'Strong', value: 'strong'},
           {title: 'Emphasis', value: 'em'},
+          {title: 'Code', value: 'code'},
         ],
-        // Annotations can be any object structure – e.g. a link or a footnote.
         annotations: [
           {
-            title: 'URL',
             name: 'link',
             type: 'object',
+            title: 'External link',
             fields: [
               {
-                title: 'URL',
                 name: 'href',
                 type: 'url',
+                title: 'URL',
+                validation: (Rule) => Rule.uri({allowRelative: false}),
+              },
+              {
+                name: 'openInNewTab',
+                type: 'boolean',
+                title: 'Open in new tab',
+                initialValue: true,
               },
             ],
           },
         ],
       },
-    }),
-    // You can add additional types here. Note that you can't use
-    // primitive types such as 'string' and 'number' in the same array
-    // as a block type.
-    defineArrayMember({
+    },
+    {
       type: 'image',
       options: {hotspot: true},
-    }),
+      fields: [
+        {
+          name: 'alt',
+          type: 'string',
+          title: 'Alt text',
+          description: 'Describe the image for accessibility & SEO.',
+        },
+        {
+          name: 'caption',
+          type: 'string',
+          title: 'Caption (optional)',
+        },
+      ],
+    },
+    {
+      type: 'object',
+      name: 'callout',
+      title: 'Callout box',
+      fields: [
+        {
+          name: 'title',
+          type: 'string',
+          title: 'Heading',
+        },
+        {
+          name: 'body',
+          type: 'text',
+          title: 'Text',
+          rows: 3,
+        },
+        {
+          name: 'tone',
+          type: 'string',
+          title: 'Tone',
+          options: {
+            list: [
+              {title: 'Info', value: 'info'},
+              {title: 'Success', value: 'success'},
+              {title: 'Warning', value: 'warning'},
+            ],
+            layout: 'radio',
+          },
+          initialValue: 'info',
+        },
+      ],
+    },
   ],
 })

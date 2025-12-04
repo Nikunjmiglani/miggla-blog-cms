@@ -1,55 +1,22 @@
-// schemaTypes/post.js
-import {defineField, defineType} from 'sanity'
+import {defineType, defineField} from 'sanity'
 
 export default defineType({
   name: 'post',
-  title: 'Post',
+  title: 'Blog Post',
   type: 'document',
-
-  // ✅ NEW: SEO fieldset (collapsible group)
-  fieldsets: [
-    {
-      name: 'seo',
-      title: 'SEO & Schema Settings',
-      options: {collapsible: true, collapsed: true},
-    },
-  ],
-
   fields: [
-    // ------- EXISTING FIELDS -------
     defineField({
       name: 'title',
-      title: 'Title',
+      title: 'Post Title',
       type: 'string',
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      options: {
-        source: 'title',
-        maxLength: 96,
-      },
-    }),
-    defineField({
-      name: 'author',
-      title: 'Author',
-      type: 'reference',
-      to: {type: 'author'},
-    }),
-    defineField({
-      name: 'mainImage',
-      title: 'Main image',
-      type: 'image',
-      options: {
-        hotspot: true,
-      },
-    }),
-    defineField({
-      name: 'categories',
-      title: 'Categories',
-      type: 'array',
-      of: [{type: 'reference', to: {type: 'category'}}],
+      options: {source: 'title', maxLength: 96},
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'publishedAt',
@@ -57,107 +24,104 @@ export default defineType({
       type: 'datetime',
     }),
     defineField({
-      name: 'body',
-      title: 'Body',
-      type: 'blockContent',
+      name: 'updatedAt',
+      title: 'Last updated',
+      type: 'datetime',
     }),
-
-    // ------- NEW: SEO FIELDS -------
     defineField({
-      name: 'metaTitle',
-      title: 'Meta Title',
-      type: 'string',
-      fieldset: 'seo',
-      description: 'SEO-friendly page title (50–60 characters)',
-      validation: (Rule) =>
-        Rule.required()
-          .max(60)
-          .warning('Keep meta title under 60 characters'),
-    }),
-
-    defineField({
-      name: 'metaDescription',
-      title: 'Meta Description',
+      name: 'excerpt',
+      title: 'Short excerpt',
       type: 'text',
       rows: 3,
-      fieldset: 'seo',
-      description: 'SEO description (150–160 characters)',
-      validation: (Rule) =>
-        Rule.required()
-          .max(160)
-          .warning('Meta description should be under 160 characters'),
+      validation: (Rule) => Rule.max(220),
     }),
-
     defineField({
-      name: 'schemaType',
-      title: 'Schema Type',
-      type: 'string',
-      fieldset: 'seo',
-      options: {
-        list: [
-          {title: 'None', value: 'none'},
-          {title: 'Local Business (for Miggla)', value: 'localBusiness'},
-          {title: 'Service Page', value: 'service'},
-          {title: 'Article / Blog', value: 'article'},
-          {title: 'FAQ Page', value: 'faq'},
-        ],
-        layout: 'dropdown',
-      },
-      initialValue: 'none',
-    }),
-
-    defineField({
-      name: 'autoGenerateSchema',
-      title: 'Auto-generate JSON-LD Schema',
-      type: 'boolean',
-      fieldset: 'seo',
-      initialValue: true,
-    }),
-
-    defineField({
-      name: 'schemaMarkup',
-      title: 'Custom Schema Markup (JSON-LD override)',
-      type: 'text',
-      rows: 6,
-      fieldset: 'seo',
-      description:
-        'Optional: paste full JSON-LD here to override auto-generated schema.',
-    }),
-
-    defineField({
-      name: 'faqs',
-      title: 'FAQ Items',
-      type: 'array',
-      fieldset: 'seo',
-      of: [
+      name: 'coverImage',
+      title: 'Cover Image',
+      type: 'image',
+      options: {hotspot: true},
+      fields: [
         {
-          type: 'object',
-          fields: [
-            {
-              name: 'question',
-              title: 'Question',
-              type: 'string',
-            },
-            {
-              name: 'answer',
-              title: 'Answer',
-              type: 'text',
-            },
-          ],
+          name: 'alt',
+          type: 'string',
+          title: 'Alt text',
+          validation: (Rule) => Rule.required(),
         },
       ],
     }),
+    defineField({
+      name: 'categories',
+      title: 'Categories',
+      type: 'array',
+      of: [{type: 'reference', to: [{type: 'category'}]}],
+    }),
+    defineField({
+      name: 'readTime',
+      title: 'Estimated read time (minutes)',
+      type: 'number',
+      validation: (Rule) => Rule.min(1).max(60),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Feature this post',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'showToc',
+      title: 'Show Table of Contents on page',
+      type: 'boolean',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'content',
+      title: 'Post Content',
+      type: 'blockContent',
+    }),
+    defineField({
+      name: 'adSettings',
+      title: 'AdSense Settings',
+      type: 'object',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        {
+          name: 'disableAds',
+          title: 'Disable ads on this post',
+          type: 'boolean',
+          initialValue: false,
+        },
+        {
+          name: 'showTopAd',
+          title: 'Show ad near top',
+          type: 'boolean',
+          initialValue: true,
+        },
+        {
+          name: 'showMiddleAd',
+          title: 'Show ad in middle',
+          type: 'boolean',
+          initialValue: true,
+        },
+        {
+          name: 'showBottomAd',
+          title: 'Show ad near end',
+          type: 'boolean',
+          initialValue: true,
+        },
+      ],
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO & Open Graph',
+      type: 'seoFields', // from sanity-plugin-seofields
+      options: {collapsible: true, collapsed: false},
+    }),
   ],
-
   preview: {
     select: {
       title: 'title',
-      author: 'author.name',
-      media: 'mainImage',
-    },
-    prepare(selection) {
-      const {author} = selection
-      return {...selection, subtitle: author && `by ${author}`}
+      media: 'coverImage',
+      subtitle: 'slug.current',
     },
   },
 })
